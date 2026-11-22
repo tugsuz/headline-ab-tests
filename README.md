@@ -1,4 +1,4 @@
-# What 32,000 headline A/B tests say about running A/B tests
+# What 22,741 headline A/B tests say about running A/B tests
 
 Upworthy, a U.S. media site, ran a randomized test for every article it published between 2013 and 2015. Each visitor was shown one of several headline and image bundles, and the site recorded how many visitors clicked. The results of all these tests are public as the Upworthy Research Archive (Matias, Munger, Aubin Le Quere and Ebersole, 2021): 32,487 tests, about 150,000 arms and 538 million visitors.
 
