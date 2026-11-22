@@ -1,0 +1,61 @@
+{
+  "file": "upworthy-archive-confirmatory-packages-03.12.2020.csv",
+  "overview": {
+    "tests": 22741,
+    "arms": 105549,
+    "viewers": 376529123,
+    "median_arms_per_test": 4.0,
+    "median_viewers_per_arm": 3116.0,
+    "median_click_rate": 0.013083783149495423
+  },
+  "sample_ratio_mismatch": {
+    "level": 0.001,
+    "share_of_tests_with_alarm": 0.1552262433490172,
+    "share_flagged_by_archive": 0.2158216437271888,
+    "alarm_share_among_flagged": 0.7004889975550123,
+    "alarm_share_among_not_flagged": 0.005158974934110918
+  },
+  "clean_tests": 17741,
+  "differences": {
+    "share_best_vs_worst_below_0.05": 0.6780339326982695,
+    "share_omnibus_below_0.05": 0.4535257313567443,
+    "share_omnibus_after_fdr_0.05": 0.3585479961670706
+  },
+  "power": {
+    "viewers_per_arm": 3110,
+    "click_rate": 0.011616650532429816,
+    "mde_absolute": 0.0076127542982972665,
+    "mde_relative": 0.6553312658450897,
+    "viewers_per_arm_for_10pct_lift": 133562
+  },
+  "peeking": {
+    "looks": [
+      1,
+      2,
+      5,
+      10,
+      20
+    ],
+    "false_positive_rate": [
+      0.0522,
+      0.0811,
+      0.142,
+      0.18895,
+      0.24015
+    ],
+    "boundary_for_10_looks": 2.5107875366215393,
+    "false_positive_rate_with_boundary": 0.0492
+  },
+  "winners_curse": {
+    "lift_selection_half": 0.4915465828169795,
+    "lift_holdout_half": 0.20941092684523688,
+    "winner_still_ahead": 0.7186797189859596,
+    "tests": 17710.6,
+    "share_of_lift_that_survives": 0.4260245807124411
+  },
+  "editor_choice": {
+    "tests_with_one_pick": 4170,
+    "share_pick_is_top_arm": 0.7196642685851319,
+    "share_if_picked_at_random": 0.2431922021490367
+  }
+}
