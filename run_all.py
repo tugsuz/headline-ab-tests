@@ -104,6 +104,14 @@ def main(path):
     wc["share_of_lift_that_survives"] = wc["lift_holdout_half"] / wc["lift_selection_half"]
     S["winners_curse"] = wc
 
+    # 7. What the editors did: when they picked one headline, was it the one with the highest click rate?
+    c = clean.assign(rate=clean.clicks / clean.impressions)
+    c["top"] = c.rate == c.groupby("clickability_test_id").rate.transform("max")
+    picked = c[c.groupby("clickability_test_id").winner.transform("sum") == 1]
+    chosen = picked[picked.winner == 1]
+    S["editor_choice"] = {"tests_with_one_pick": int(len(chosen)), "share_pick_is_top_arm": float(chosen.top.mean()) if len(chosen) else None,
+                          "share_if_picked_at_random": float((1 / picked.groupby("clickability_test_id").size()).mean()) if len(chosen) else None}
+
     tests.to_csv(os.path.join(HERE, "results", "tests.csv"), index=False)
     json.dump(S, open(os.path.join(HERE, "results", "summary.json"), "w"), indent=2)
 
