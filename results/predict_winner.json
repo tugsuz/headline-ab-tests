@@ -1,0 +1,79 @@
+{
+  "train_file": "upworthy-archive-exploratory-packages-03.12.2020.csv",
+  "test_file": "upworthy-archive-confirmatory-packages-03.12.2020.csv",
+  "train_pairs": 17332,
+  "test_pairs": 83984,
+  "test_tests": 9545,
+  "share_clear_pairs": 0.2783268241569823,
+  "ngram_features": 1022,
+  "models": {
+    "pick_the_longer_headline": {
+      "accuracy": 0.5175747761478376,
+      "auc": 0.518684408050536,
+      "accuracy_clear_pairs": 0.538524064171123,
+      "lift_from_following_model": 0.012221971316264296
+    },
+    "12_hand_made_features": {
+      "accuracy": 0.5427581444084587,
+      "auc": 0.5627760528576855,
+      "accuracy_clear_pairs": 0.591572192513369,
+      "lift_from_following_model": 0.02808047235172854
+    },
+    "hand_made_features_and_words": {
+      "accuracy": 0.5777171842255667,
+      "auc": 0.613515036164059,
+      "accuracy_clear_pairs": 0.6588663101604278,
+      "lift_from_following_model": 0.05079714489642325,
+      "accuracy_interval_95": [
+        0.5729893608783435,
+        0.5822597195217021
+      ]
+    }
+  },
+  "hand_feature_weights": {
+    "has_question_mark": -0.12644922289697205,
+    "has_number": 0.0724485263261595,
+    "words": 0.0690529181068298,
+    "has_exclamation_mark": -0.06444499622831565,
+    "characters": 0.06401193258640646,
+    "has_colon": -0.05192652895348713,
+    "sentences": 0.03999964925403703,
+    "capital_words": -0.03236693223714164,
+    "starts_with_this_or_these": 0.028084461479894025,
+    "has_quote": -0.027705524524411596,
+    "first_person": -0.017555081295547417,
+    "speaks_to_reader": 0.010002642188784256
+  },
+  "words_that_help": [
+    "response",
+    "happened",
+    "seen",
+    "this",
+    "ever",
+    "tell",
+    "reason",
+    "video",
+    "thought",
+    "totally",
+    "pretty",
+    "then"
+  ],
+  "words_that_hurt": [
+    "family",
+    "your",
+    "could",
+    "help",
+    "as a",
+    "for the",
+    "rights",
+    "love",
+    "get",
+    "is a",
+    "isn't",
+    "big"
+  ],
+  "benchmark_half_of_the_test": {
+    "accuracy": 0.6792835577620616,
+    "lift_from_following_half_test": 0.12432233793478768
+  }
+}

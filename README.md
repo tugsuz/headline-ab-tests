@@ -95,6 +95,26 @@ For most tests the answer is "pick either of the top two". Picking the best arm 
 python3 ship_rule.py data/upworthy-archive-exploratory-packages-03.12.2020.csv data/upworthy-archive-confirmatory-packages-03.12.2020.csv
 ```
 
+## Can the text predict the winner?
+
+`predict_winner.py` asks whether a model could pick the better headline before any traffic is spent. The unit is a pair of arms in one test with the same image and different headlines, so only the headline differs. A logistic regression is trained on the exploratory file (17,332 pairs) and scored on the confirmatory file (83,984 pairs from 9,545 tests). Features are the differences between the two headlines: 12 hand-made ones (length, question mark, number and so on) and 1,022 words and word pairs. The penalty is chosen by cross-validation over whole tests.
+
+| Model | Picks the better headline | In pairs with a clear difference | AUC | Click rate gained by following it |
+|---|---:|---:|---:|---:|
+| Pick the longer headline | 51.8% | 53.9% | 0.52 | 1.2% |
+| 12 hand-made features | 54.3% | 59.2% | 0.56 | 2.8% |
+| Hand-made features and words | 57.8% | 65.9% | 0.61 | 5.1% |
+| Half of the test's own traffic | 67.9% | | | 12.4% |
+
+- The best model is right in 57.8 percent of pairs (95 percent interval 57.3 to 58.2, resampling whole tests). A coin gives 50.
+- Many pairs have no real difference, so no model can reach 100. Half of a test's own traffic agrees with the other half in only 68 percent of pairs. That is the fair benchmark.
+- Following the model without any test would raise the click rate by 5 percent against a random pick. Running half the test raises it by 12 percent. So the text carries about 40 percent of what the test finds. A model can rank ideas before a test. It cannot replace the test.
+- What the model learned is simple. Question marks hurt the most, then exclamation marks and colons. Numbers and longer headlines help.
+
+```
+python3 predict_winner.py data/upworthy-archive-exploratory-packages-03.12.2020.csv data/upworthy-archive-confirmatory-packages-03.12.2020.csv
+```
+
 ## How the archive is used
 
 The archive comes in parts so that results can be checked on data that was not used to design the analysis. The code was written and tried on the exploratory file. The numbers in this README come from the confirmatory file. Tests from the period for which the archive's authors report a likely randomization problem (25 June 2013 to 10 January 2014) are dropped, together with tests that fail the sample ratio check.

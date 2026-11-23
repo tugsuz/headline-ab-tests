@@ -4,3 +4,4 @@ scipy
 duckdb
 matplotlib
 pytest
+scikit-learn
