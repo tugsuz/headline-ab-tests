@@ -27,6 +27,27 @@ From the confirmatory file: 22,741 tests, 105,549 arms and 377 million visitors.
 
 ![Summary](figures/summary.png)
 
+## Monitoring in SQL
+
+`monitor.py` builds a weekly monitoring table with two SQL files run in DuckDB (`sql/weekly_srm.sql`, `sql/weekly_metrics.sql`). The queries use window functions for each test's expected split, the week-over-week change in click-through rate, and a rolling baseline from the eight weeks before.
+
+Two alarms run on the table. Their thresholds were set on the exploratory file and applied unchanged to the confirmatory file.
+
+- **Sample ratio alarm:** more than 5 percent of a week's tests, and at least 3 tests, fail the sample ratio check.
+- **Click rate alarm:** the week's click-through rate is more than 3 standard deviations from the average of the eight weeks before.
+
+Results on the confirmatory file, 119 weeks:
+
+- The sample ratio alarm fires in all 29 weeks of the period the archive's authors report as faulty, starting in its first week. It fires in 1 of the other 90 weeks.
+- The click rate alarm fires in 3 weeks. One of them is the first full week of the faulty period, when the click-through rate was 2.8 percent against an average of 1.6 percent over the eight weeks before.
+- Click-through rate is 2.3 percent in the faulty weeks and 1.3 percent in the others. So the broken split came with a shift in the measured click rate. A team watching only the click rate would have seen a jump and no cause. The sample ratio alarm points to the cause.
+
+![Monitoring](figures/monitoring.png)
+
+```
+python3 monitor.py data/upworthy-archive-confirmatory-packages-03.12.2020.csv
+```
+
 ## How the archive is used
 
 The archive comes in parts so that results can be checked on data that was not used to design the analysis. The code was written and tried on the exploratory file. The numbers in this README come from the confirmatory file. Tests from the period for which the archive's authors report a likely randomization problem (25 June 2013 to 10 January 2014) are dropped, together with tests that fail the sample ratio check.
@@ -46,7 +67,7 @@ For the real data, download the package files from https://osf.io/jd64p/ (folder
 python3 run_all.py data/upworthy-archive-confirmatory-packages-03.12.2020.csv
 ```
 
-The script writes `results/summary.json`, `results/tests.csv` and `figures/summary.png`. The test-level table is built with SQL (`sql/tests.sql`, run with DuckDB).
+The script writes `results/summary.json`, `results/tests.csv` and `figures/summary.png`. The test-level table and the weekly monitoring table are built with SQL (`sql/`, run with DuckDB).
 
 ## Reference
 

@@ -1,0 +1,18 @@
+{
+  "weeks": 119,
+  "reported_faulty_weeks": 29,
+  "srm_alarm_in_faulty_weeks": 29,
+  "srm_alarm_in_other_weeks": 1,
+  "first_srm_alarm_week": "2013-03-11",
+  "reported_start": "2013-06-25",
+  "other_weeks": 90,
+  "ctr_in_faulty_weeks": 0.022894150991351263,
+  "ctr_in_other_weeks": 0.013227818446642876,
+  "ctr_alarm_weeks": 3,
+  "ctr_alarm_in_faulty_weeks": 2,
+  "ctr_alarm_in_other_weeks": 1,
+  "median_weekly_ctr": 0.01584558842690225,
+  "largest_week_over_week_drop": -0.40369428874918145,
+  "largest_week_over_week_rise": 1.1227551702608758,
+  "file": "upworthy-archive-confirmatory-packages-03.12.2020.csv"
+}
