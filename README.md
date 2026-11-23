@@ -4,6 +4,20 @@ Upworthy, a U.S. media site, ran a randomized test for every article it publishe
 
 This project uses the archive to answer the questions a team has to answer before it can trust its own experiments.
 
+## Recommendations
+
+If this were my team's testing program, I would change five things. Each one follows from a number in the results below.
+
+| Decision | Why | Cost |
+|---|---|---|
+| Run a sample ratio check on every test and a weekly alarm on the failure rate. Do not read results from a test that fails. | 15.5 percent of tests had a broken split. The weekly alarm fires in all 29 faulty weeks and in 1 of the other 90. | One query. One false alarm in 90 clean weeks. |
+| Test two headlines, not four, unless a large difference is expected. | With four arms a typical test detects only a 66 percent lift. The same traffic in two arms detects 46 percent. | Fewer ideas tried per article. |
+| Do not use single tests to learn about small effects. Pool them. | A 10 percent lift needs 134,000 visitors per arm, the traffic of about 21 typical tests. | Questions like "do questions in headlines help" need a planned set of tests, not one. |
+| Fix the number of looks before the test starts. With 10 looks, stop only at \|z\| > 2.51. | Stopping at the first p < 0.05 over 10 looks gives 19 percent false positives. | A test that looks once needs a little less traffic for the same power. |
+| Ship the winner, but plan on less than half of its measured lead. | The winner is still ahead on held-out traffic in 72 percent of tests, but keeps only 43 percent of its lead. | Traffic forecasts built on measured wins come down. |
+
+One thing should stay as it is: editors already picked the best arm in 72 percent of tests. The problem was not that people ignored the tests. It was what the tests could and could not show.
+
 | Question | What is done | Where |
 |---|---|---|
 | Was the traffic split as designed? | A sample ratio mismatch check on every test: a chi-square test that the arms got equal shares of visitors | `abtests/stats.py`, `srm_p_value` |
