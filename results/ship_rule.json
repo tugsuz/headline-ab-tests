@@ -1,0 +1,57 @@
+{
+  "fit_file": "upworthy-archive-exploratory-packages-03.12.2020.csv",
+  "apply_file": "upworthy-archive-confirmatory-packages-03.12.2020.csv",
+  "tau": 0.23329931118195807,
+  "typical_gap_between_headlines": 0.2627593807721636,
+  "holdout": {
+    "naive_lead": 0.47540774480483466,
+    "shrunk_lead": 0.2370191184287414,
+    "holdout_lead": 0.23821139921085077,
+    "slope_holdout_on_naive": 0.59182255063857,
+    "slope_holdout_on_shrunk": 1.2631518758097535,
+    "calibration": [
+      {
+        "bin": "(0.499, 0.6]",
+        "predicted": 0.5448186251263942,
+        "observed": 0.5394413225832723,
+        "share": 0.5190941886026718
+      },
+      {
+        "bin": "(0.6, 0.7]",
+        "predicted": 0.6444368933505125,
+        "observed": 0.6194295249517652,
+        "share": 0.2702356124232005
+      },
+      {
+        "bin": "(0.7, 0.8]",
+        "predicted": 0.7436196015551578,
+        "observed": 0.7084780873055262,
+        "share": 0.13060988670311707
+      },
+      {
+        "bin": "(0.8, 0.9]",
+        "predicted": 0.8429162589180849,
+        "observed": 0.8109098012404161,
+        "share": 0.05771095203201623
+      },
+      {
+        "bin": "(0.9, 1.0]",
+        "predicted": 0.9417909587617644,
+        "observed": 0.9284993694829761,
+        "share": 0.02234936023899442
+      }
+    ]
+  },
+  "rule": {
+    "tests": 17741,
+    "ship_threshold": 0.95,
+    "share_with_clear_winner": 0.11786257820866919,
+    "share_above_0.80": 0.3475565075249422,
+    "median_probability_best_is_ahead": 0.7140243154321572,
+    "median_measured_lift": 0.4413074609429068,
+    "median_expected_lift": 0.2663385522615911,
+    "median_expected_lift_when_shipping": 0.668607039238344,
+    "median_measured_lift_when_shipping": 1.0383815615683674,
+    "median_weight_on_data": 0.6691574249022698
+  }
+}

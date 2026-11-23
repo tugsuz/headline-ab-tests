@@ -14,7 +14,7 @@ If this were my team's testing program, I would change five things. Each one fol
 | Test two headlines, not four, unless a large difference is expected. | With four arms a typical test detects only a 66 percent lift. The same traffic in two arms detects 46 percent. | Fewer ideas tried per article. |
 | Do not use single tests to learn about small effects. Pool them. | A 10 percent lift needs 134,000 visitors per arm, the traffic of about 21 typical tests. | Questions like "do questions in headlines help" need a planned set of tests, not one. |
 | Fix the number of looks before the test starts. With 10 looks, stop only at \|z\| > 2.51. | Stopping at the first p < 0.05 over 10 looks gives 19 percent false positives. | A test that looks once needs a little less traffic for the same power. |
-| Ship the winner, but plan on less than half of its measured lead. | The winner is still ahead on held-out traffic in 72 percent of tests, but keeps only 43 percent of its lead. | Traffic forecasts built on measured wins come down. |
+| Ship the winner, but plan on less than half of its measured lead. The shipping rule below gives the expected lift for each test. | The winner is still ahead on held-out traffic in 72 percent of tests, but keeps only 43 percent of its lead. | Traffic forecasts built on measured wins come down. |
 
 One thing should stay as it is: editors already picked the best arm in 72 percent of tests. The problem was not that people ignored the tests. It was what the tests could and could not show.
 
@@ -60,6 +60,39 @@ Results on the confirmatory file, 119 weeks:
 
 ```
 python3 monitor.py data/upworthy-archive-confirmatory-packages-03.12.2020.csv
+```
+
+## A shipping rule
+
+`ship_rule.py` turns the winner's curse result into a rule that can be applied test by test. It uses empirical Bayes shrinkage (`abtests/shrink.py`): the spread of true gaps between headlines is estimated from past tests, and each arm's measured gap is pulled toward the average of its test, more strongly when the arm has little traffic. The spread was estimated on the exploratory file and applied unchanged to the confirmatory file.
+
+The estimated spread says that headlines in one test typically differ by about 26 percent in click rate. For a typical arm the rule puts a weight of 67 percent on the measured gap and the rest on "no difference".
+
+**Is the rule right?** Each test is split in two halves again. The rule sees one half and predicts the winner's lead on the other.
+
+- The measured lead on the first half is 61 percent on average. The rule predicts 27 percent. The held-out half shows 27 percent.
+- The rule also gives the chance that the winner is again ahead of the runner-up on new traffic. Predicted and observed chances are close, with the rule a few points too confident in the middle:
+
+| Predicted chance | Share of tests | Predicted | Observed |
+|---|---:|---:|---:|
+| 0.5 to 0.6 | 52% | 54% | 54% |
+| 0.6 to 0.7 | 27% | 64% | 62% |
+| 0.7 to 0.8 | 13% | 74% | 71% |
+| 0.8 to 0.9 | 6% | 84% | 81% |
+| 0.9 to 1.0 | 2% | 94% | 93% |
+
+- The rule is right on average but not for every size of effect. A regression of the held-out lead on the predicted lead has a slope of 1.26, where 1 would be exact. So the largest leads are pulled down too far. True headline effects have heavier tails than the normal spread the rule assumes.
+
+**What the rule decides.** Applied to the 17,741 full tests, with "ship" meaning a 95 percent chance that the best arm beats the runner-up:
+
+- 12 percent of the tests have a clear winner. At an 80 percent chance it is 35 percent. In the typical test the chance is 71 percent.
+- The best arm's measured lift over the other arms is 44 percent (median). The expected lift is 27 percent.
+- Among the tests that ship, the measured lift is 104 percent and the expected lift 67 percent.
+
+For most tests the answer is "pick either of the top two". Picking the best arm is still the right call, since it costs nothing, but the number to carry into a forecast is the expected lift.
+
+```
+python3 ship_rule.py data/upworthy-archive-exploratory-packages-03.12.2020.csv data/upworthy-archive-confirmatory-packages-03.12.2020.csv
 ```
 
 ## How the archive is used
