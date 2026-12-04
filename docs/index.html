@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What 22,741 headline A/B tests say about running A/B tests</title>
+<meta name="description" content="Sample ratio checks, power, peeking, the winner's curse and a shipping rule, on the public Upworthy archive of A/B tests.">
+<link rel="stylesheet" href="style.css">
+<style>:root{--alarm:#c44e52;--shade:#f0f0f0}@media (prefers-color-scheme:dark){:root{--alarm:#e06a6e;--shade:#232323}}
+.thr{stroke:var(--alarm);stroke-width:1.3;stroke-dasharray:5 4}.zp{fill:none;stroke:var(--med);stroke-width:1;opacity:.65}.zp.hit{stroke:var(--alarm);stroke-width:1.4;opacity:1}
+.stop{fill:var(--alarm);stroke:var(--surface);stroke-width:1.5}.bar{fill:var(--alarm)}.bar.off{fill:var(--med)}.ref{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3}.shade{fill:var(--shade)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}.tile b{display:block;font-size:30px;line-height:1.15}.tile span{font-size:13.5px;color:var(--ink2)}</style></head><body><main>
+<p class="by">Mehmet Tugsuz · Upworthy Research Archive, 2013 to 2015</p>
+<h1>What 22,741 headline A/B tests say about running A/B tests</h1>
+<p class="lede">Upworthy ran a randomized test for every article it published. The results are public. This project uses them to answer what a team must know before it can trust its own experiments.</p>
+<div class="links"><a href="https://github.com/tugsuz/headline-ab-tests">Code and full results</a><a href="https://github.com/tugsuz/headline-ab-tests#recommendations">Recommendations</a></div>
+<div class="tiles">
+<div class="tile"><b>15.5%</b><span>of tests had a broken traffic split</span></div>
+<div class="tile"><b>66%</b><span>lift needed before a typical test can see it</span></div>
+<div class="tile"><b>19%</b><span>false positives when a test is checked 10 times</span></div>
+<div class="tile"><b>43%</b><span>of a winner's measured lead survives on new traffic</span></div>
+</div>
+
+<h2>1. Checking early is expensive</h2>
+<div class="card" id="c1">
+<h3>A test with no true difference, checked 10 times</h3>
+<p class="sub">Simulated A/A tests at the archive's traffic and click rate: 3,110 visitors per arm and a click rate of 1.2%. Left: 60 of the tests. A line stops at its first p &lt; 0.05. Right: all 20,000 tests.</p>
+<p class="head" id="c1h"></p>
+<div class="two even"><div><p class="ct">z statistic of each test</p><div id="c1a"></div></div><div><p class="ct">Stopped so far</p><div id="c1b"></div></div></div>
+<div class="legend"><span><i style="background:var(--alarm)"></i>stopped at the first p &lt; 0.05</span><span><i></i>stopped only at |z| &gt; 2.51</span><span><i class="m"></i>still running</span><span><i class="r"></i>5%, the rate that was promised</span></div>
+</div>
+<p>Stopping at the first significant result over 10 looks gives a false positive in 19% of tests, not 5. With 20 looks it is 24%. A threshold of |z| &gt; 2.51 at every look brings the rate back to 5%. The rule for a team: fix the number of looks before the test starts.</p>
+
+<h2>2. A weekly alarm for broken tests</h2>
+<div class="card" id="c2">
+<h3>The sample ratio alarm, week by week</h3>
+<p class="sub">Each bar is one week: the share of that week's tests whose arms did not get equal traffic. A week raises the alarm when more than 5 percent of its tests, and at least 3 tests, fail. The thresholds were set on a separate file.</p>
+<p class="head" id="c2h"></p>
+<div id="c2a"></div>
+<div class="legend"><span><i style="background:var(--alarm)"></i>week with an alarm</span><span><i class="m"></i>week without</span><span><i class="b" style="background:var(--shade);border:1px solid var(--border)"></i>reported as faulty by the archive's authors</span></div>
+</div>
+<p>The alarm fires in all 29 weeks of the period the archive's authors later reported as faulty, and in 1 of the other 90 weeks. It is two SQL queries with window functions, run in DuckDB. In the faulty weeks the click rate was 2.3% against 1.3% in the others, so a team watching only the click rate would have seen a jump and no cause.</p>
+
+<h2>3. How much of a winner's lead is real?</h2>
+<p>Each test is split at random into two halves. A shipping rule built on empirical Bayes shrinkage sees one half and predicts the winner's lead on the other.</p>
+<div class="tiles">
+<div class="tile"><b>61%</b><span>measured lead of the winner on the first half (mean)</span></div>
+<div class="tile"><b>27%</b><span>lead the rule predicts</span></div>
+<div class="tile"><b>27%</b><span>lead on the held-out half</span></div>
+<div class="tile"><b>12%</b><span>of tests have a clear winner at a 95% chance</span></div>
+</div>
+<table><tr><th>Predicted chance that the winner stays ahead</th><th class="n">Share of tests</th><th class="n">Predicted</th><th class="n">Observed</th></tr><tr><td>0.5 to 0.6</td><td class='n'>52%</td><td class='n'>54%</td><td class='n'>54%</td></tr><tr><td>0.6 to 0.7</td><td class='n'>27%</td><td class='n'>64%</td><td class='n'>62%</td></tr><tr><td>0.7 to 0.8</td><td class='n'>13%</td><td class='n'>74%</td><td class='n'>71%</td></tr><tr><td>0.8 to 0.9</td><td class='n'>6%</td><td class='n'>84%</td><td class='n'>81%</td></tr><tr><td>0.9 to 1.0</td><td class='n'>2%</td><td class='n'>94%</td><td class='n'>93%</td></tr></table>
+<p class="sub">The rule is right on average but pulls the largest leads down too far: a regression of the held-out lead on the predicted lead has a slope of 1.26, where 1 would be exact.</p>
+
+<h2>What I would change</h2>
+<ul>
+<li>Run a sample ratio check on every test and a weekly alarm on the failure rate.</li>
+<li>Test two headlines, not four, unless a large difference is expected. The same traffic in two arms detects a 46 percent lift, not 66.</li>
+<li>Do not use single tests to learn about small effects. A 10 percent lift needs 133,562 visitors per arm.</li>
+<li>Fix the number of looks before the test starts.</li>
+<li>Ship the winner, but plan on less than half of its measured lead.</li>
+</ul>
+<p>The <a href="https://github.com/tugsuz/headline-ab-tests">repository</a> has the statistics as a small tested Python package, the SQL, a model that predicts the winner from the headline text, and every number on this page as a file in <code>results/</code>.</p>
+<p class="foot">Data: Matias, Munger, Aubin Le Quere and Ebersole (2021), The Upworthy Research Archive, Scientific Data 8, 195. The numbers come from the confirmatory file: 22,741 tests and 377 million visitors. Contact: <a href="mailto:mehmettugsuz@gmail.com">mehmettugsuz@gmail.com</a></p>
+</main>
+<script type="application/json" id="data">{"z":[[0.34,0.0,0.69,-0.6,-0.52,-0.16,0.0,0.28,-0.13,-0.87],[-1.0,-0.28,1.1,1.9,1.01,1.65,1.61,1.51,1.58,1.92],[0.0,-0.28,0.45,1.0,0.67,0.16,0.29,0.26,-0.25,-0.35],[1.14,-0.28,0.0,-0.63,-0.71,-0.67,-1.1,-0.28,-0.27,-0.52],[0.38,1.71,1.72,1.18,1.38,0.98,0.91,0.95,1.3,0.48],[-1.01,0.48,0.0,0.37,0.18,0.32,0.89,0.7,0.53,0.71],[-1.27,-0.66,-0.41,-0.53,-0.16,0.14,0.0,0.26,-0.12,-0.12],[0.71,0.84,1.29,0.97,1.26,0.65,0.58,0.67,1.22,0.91],[0.34,0.0,-0.54,0.16,0.31,1.25,0.79,0.62,0.61,0.59],[-0.45,-0.28,-0.47,0.51,1.35,0.69,0.0,0.25,0.47,0.56],[0.0,-0.73,-2.28,-1.93,-0.98,-1.19,-0.27,-0.9,-1.08,-0.9],[-1.9,-0.73,0.21,0.9,1.27,1.65,1.24,1.3,2.03,2.28],[-1.42,-2.37,-1.98,-2.21,-1.42,-0.93,-0.99,-0.66,-0.96,-0.94],[1.74,0.58,0.73,0.63,0.19,0.33,-0.15,-0.43,-0.42,0.13],[1.27,1.54,1.64,0.54,0.17,0.0,0.27,1.32,1.28,1.23],[0.58,0.64,0.26,1.0,1.23,1.07,0.99,1.1,0.93,1.26],[-1.27,-1.39,0.0,0.0,0.37,0.17,0.33,0.0,0.28,0.26],[0.38,0.78,0.9,1.36,1.16,1.05,1.1,0.67,1.82,1.78],[0.0,0.3,0.22,0.6,0.34,0.31,0.28,0.51,0.61,1.05],[0.0,0.58,1.1,0.19,0.0,0.16,0.0,0.28,0.13,0.25],[-1.42,-1.16,-1.51,-1.52,-1.78,-2.09,-1.32,-0.55,0.12,0.23],[0.34,0.54,-0.21,0.0,0.0,-0.8,-1.07,-0.41,-0.52,-0.59],[0.0,0.54,0.47,0.0,0.19,-0.33,0.14,0.13,0.13,-0.12],[0.0,0.23,0.0,0.5,0.46,0.58,0.28,0.13,0.0,-0.35],[0.0,0.24,0.82,0.34,0.32,-0.14,-0.54,-1.12,-1.53,-1.22],[0.38,-0.26,-0.41,0.0,0.17,0.0,0.41,0.13,0.0,-0.11],[-0.45,-0.73,-1.01,-1.38,-2.04,-2.08,-1.83,-1.3,-0.36,-0.36],[0.38,0.0,0.23,0.39,0.69,0.0,0.15,0.15,0.14,-0.25],[0.45,-0.54,-0.41,0.37,1.16,0.59,0.99,1.42,1.46,1.72],[1.0,0.26,0.0,0.0,1.38,1.45,1.35,1.22,0.75,0.73],[2.46,3.01,3.06,2.69,2.76,3.1,3.06,2.67,2.38,2.76],[-1.68,-1.95,-1.61,-1.18,-1.26,-0.34,-0.91,-0.42,-0.14,0.39],[0.58,-0.54,-0.5,-0.43,-0.2,-0.36,-0.65,-0.3,-0.27,-0.39],[0.34,-0.5,-1.35,-2.06,-0.85,-0.95,-1.29,-1.26,-1.49,-1.44],[-1.42,-1.27,-0.78,-0.43,0.34,0.0,-0.43,-0.97,-1.28,-0.84],[0.64,0.48,0.66,0.37,-0.48,-0.14,-0.53,-0.89,-0.82,-1.25],[0.0,-0.71,0.54,0.6,0.76,1.19,1.14,0.95,0.78,0.89],[0.0,-0.28,-0.22,-0.76,0.0,-0.48,-0.44,-0.66,-1.22,-0.95],[0.0,1.0,0.95,0.79,1.01,1.38,0.7,0.68,0.37,0.47],[-0.82,0.3,0.47,-0.63,-0.19,-0.87,-1.27,-1.38,-1.49,-1.28],[0.0,-1.08,-0.21,0.0,-0.48,0.15,0.27,0.25,0.6,0.46],[-1.0,-1.08,-0.41,-0.19,0.34,0.33,0.0,0.28,-0.13,0.24],[1.9,1.51,1.35,1.78,1.31,1.01,1.27,0.66,0.87,0.96],[-0.45,0.38,-0.3,-0.5,-0.21,0.0,-0.78,-0.75,-0.73,-0.14],[0.64,0.48,0.41,0.38,0.18,-0.15,-0.28,-0.25,-0.12,0.33],[-1.35,-0.28,-1.29,-1.18,-0.9,-0.34,-0.44,-0.41,0.13,0.24],[-0.82,-1.3,-1.54,-2.13,-1.72,-1.52,-1.14,-1.37,-0.75,-0.47],[0.45,0.54,0.43,-0.37,-0.67,-0.77,-1.24,-1.18,-1.11,-1.05],[1.14,0.54,0.66,0.19,0.19,-0.33,-0.75,-0.84,-1.14,-1.07],[1.01,0.84,0.82,0.56,0.88,0.95,0.28,-0.27,-0.12,-0.35],[1.68,1.08,0.22,-0.18,0.0,0.62,0.72,0.67,1.35,1.4],[1.42,0.58,-0.23,0.41,-0.69,-0.16,-0.56,0.13,0.12,0.12],[-0.71,-1.39,-0.73,-0.9,-0.73,-1.07,-0.57,-0.52,-0.24,-0.56],[-1.4,-1.47,-0.76,-0.69,-1.69,-1.52,-1.61,-1.3,-0.99,-1.03],[1.14,0.0,-0.9,-0.79,0.0,0.93,1.03,1.24,1.46,1.04],[-0.26,-0.22,-0.94,-1.19,-1.1,-0.59,-0.79,-1.01,-1.2,-0.81],[0.0,-0.28,0.45,0.19,0.5,0.46,0.28,0.53,0.87,1.09],[0.0,0.48,0.58,0.51,0.3,0.7,0.54,0.37,0.12,-0.34],[-0.38,-0.26,0.0,0.0,0.59,1.22,1.01,0.98,0.95,0.89],[1.42,1.51,2.01,1.28,0.38,0.52,0.64,0.75,0.87,0.42]],"naive":[0.048,0.0795,0.1055,0.1268,0.1413,0.1535,0.1641,0.1744,0.1837,0.1921],"fixed":[0.0073,0.0169,0.0233,0.029,0.034,0.0377,0.0411,0.0445,0.0473,0.0498],"n":[311,622,933,1244,1555,1866,2177,2488,2799,3110],"bound":2.51,"week":["2013-01-21","2013-01-28","2013-02-04","2013-02-11","2013-02-18","2013-02-25","2013-03-04","2013-03-11","2013-03-18","2013-03-25","2013-04-01","2013-04-08","2013-04-15","2013-04-22","2013-04-29","2013-05-06","2013-05-13","2013-05-20","2013-05-27","2013-06-03","2013-06-10","2013-06-17","2013-06-24","2013-07-01","2013-07-08","2013-07-15","2013-07-22","2013-07-29","2013-08-05","2013-08-12","2013-08-19","2013-08-26","2013-09-02","2013-09-09","2013-09-16","2013-09-23","2013-09-30","2013-10-07","2013-10-14","2013-10-21","2013-10-28","2013-11-04","2013-11-11","2013-11-18","2013-11-25","2013-12-02","2013-12-09","2013-12-16","2013-12-23","2013-12-30","2014-01-06","2014-01-13","2014-01-20","2014-01-27","2014-02-03","2014-02-10","2014-02-17","2014-02-24","2014-03-03","2014-03-10","2014-03-17","2014-03-24","2014-03-31","2014-04-07","2014-04-14","2014-04-21","2014-04-28","2014-05-05","2014-05-12","2014-05-19","2014-05-26","2014-06-02","2014-06-09","2014-06-16","2014-06-23","2014-06-30","2014-07-07","2014-07-14","2014-07-21","2014-07-28","2014-08-04","2014-08-11","2014-08-18","2014-08-25","2014-09-01","2014-09-08","2014-09-15","2014-09-22","2014-09-29","2014-10-06","2014-10-13","2014-10-20","2014-10-27","2014-11-03","2014-11-10","2014-11-17","2014-11-24","2014-12-01","2014-12-08","2014-12-15","2014-12-22","2014-12-29","2015-01-05","2015-01-12","2015-01-19","2015-01-26","2015-02-02","2015-02-09","2015-02-16","2015-02-23","2015-03-02","2015-03-09","2015-03-16","2015-03-23","2015-03-30","2015-04-06","2015-04-13","2015-04-20","2015-04-27"],"fail":[0.1667,0.0,0.0455,0.0,0.0667,0.0,0.069,0.1148,0.0,0.0156,0.0349,0.0417,0.0,0.0,0.0,0.0116,0.0315,0.0426,0.0299,0.0368,0.0447,0.0333,0.5964,0.6038,0.6322,0.623,0.6037,0.5587,0.5852,0.5808,0.5108,0.5574,0.5808,0.6491,0.6723,0.7095,0.7778,0.8647,0.8054,0.6398,0.8228,0.9162,0.8393,0.9125,0.8519,0.8476,0.8511,0.8222,0.5758,0.5821,0.5597,0.0207,0.014,0.017,0.0054,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0057,0.0,0.0055,0.0,0.0084,0.0,0.0,0.0,0.0141,0.0037,0.0,0.0078,0.0,0.0,0.0045,0.004,0.0,0.0034,0.004,0.0,0.003,0.0075,0.0,0.0,0.0,0.0,0.003,0.0027,0.0027,0.0023,0.0024,0.0,0.0114,0.0029,0.0,0.0038,0.0,0.0,0.0,0.0,0.004,0.0,0.0141,0.0,0.0046,0.0,0.0,0.0052,0.0,0.0,0.0,0.0,0.0056,0.006,0.0,0.0,0.0],"alarm":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"bad":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"tests":[6,3,22,38,30,38,30,61,55,64,86,96,90,103,83,86,127,47,68,136,180,150,223,160,174,191,164,180,176,198,186,236,198,231,177,210,63,173,185,186,158,191,168,162,108,213,236,182,33,67,134,193,144,176,185,217,154,221,175,150,186,206,176,183,181,224,241,209,82,255,143,271,261,258,238,210,220,250,275,300,252,299,334,403,336,410,375,417,339,375,382,447,416,365,266,345,253,267,279,363,187,114,253,310,72,224,220,201,189,194,210,85,168,183,179,167,167,159,107]}</script>
+<script src="lib.js"></script>
+<script>
+const D=JSON.parse(document.getElementById("data").textContent),L=D.naive.length,pc=v=>Math.round(100*v)+"%";
+(function(){
+  const host=document.getElementById("c1"),A=document.getElementById("c1a"),B=document.getElementById("c1b"),head=document.getElementById("c1h");
+  const a=frame(A,{w:520,h:320,x:[.8,L+.2],y:[-3.6,3.6],yt:[-3,-2,-1,0,1,2,3],xt:[...Array(L).keys()].map(i=>i+1),xl:"look",yl:"z statistic",label:"z statistic of 60 A/A tests at each look"});
+  [1,-1].forEach(s=>el("line",{class:"thr",x1:a.m.l,x2:a.W-a.m.r,y1:a.y(s*1.96),y2:a.y(s*1.96)},a.svg));
+  el("text",{class:"note","text-anchor":"end",x:a.W-a.m.r,y:a.y(1.96)-5},a.svg).textContent="p < 0.05";
+  const first=D.z.map(r=>{const i=r.findIndex(v=>Math.abs(v)>1.959964);return i<0?L:i});
+  const ps=D.z.map(()=>el("path",{class:"zp"},a.svg)),ms=D.z.map((r,i)=>{const c=el("circle",{r:4,class:"stop"},a.svg);el("title",{},c);return c});
+  const b=frame(B,{w:360,h:320,x:[.4,L+.6],y:[0,.235],yt:[0,.05,.1,.15,.2],yf:pc,xt:[...Array(L).keys()].map(i=>i+1),xl:"look",label:"Share of 20,000 A/A tests stopped by each look"});
+  el("line",{class:"ref",x1:b.m.l,x2:b.W-b.m.r,y1:b.y(.05),y2:b.y(.05)},b.svg);
+  const bw=(b.x(2)-b.x(1))*.62,bars=D.naive.map((v,i)=>{const r=el("rect",{class:"bar",x:b.x(i+1)-bw/2,width:bw,rx:3},b.svg);el("title",{},r).textContent=`Look ${i+1}, ${D.n[i].toLocaleString()} visitors per arm: ${(100*v).toFixed(1)}% stopped at p < 0.05, ${(100*D.fixed[i]).toFixed(1)}% at |z| > ${D.bound}`;return r});
+  const fl=el("path",{class:"main"},b.svg),fd=dots(b.svg,L,"dot"),bl=el("text",{class:"lab","text-anchor":"middle"},b.svg);
+  const SUB=6;
+  player(host,L*SUB-SUB+1,f=>{const t=1+f/SUB,k=Math.floor(t+1e-9);let stopped=0;
+    D.z.forEach((r,i)=>{const stop=Math.min(first[i]+1,L),u=Math.min(t,stop),kk=Math.floor(u+1e-9);let d="";
+      for(let j=0;j<kk;j++)d+=(j?"L":"M")+a.x(j+1).toFixed(1)+","+a.y(r[j]).toFixed(1);
+      if(u>kk&&kk<L)d+="L"+a.x(u).toFixed(1)+","+a.y(r[kk-1]+(u-kk)*(r[kk]-r[kk-1])).toFixed(1);
+      const cr=first[i]<L&&t>=first[i]+1;ps[i].setAttribute("d",d);ps[i].setAttribute("class",cr?"zp hit":"zp");
+      if(cr){stopped++;ms[i].style.display="";ms[i].setAttribute("cx",a.x(first[i]+1));ms[i].setAttribute("cy",a.y(Math.max(-3.5,Math.min(3.5,r[first[i]]))));ms[i].firstChild.textContent=`Stopped at look ${first[i]+1}, z = ${r[first[i]].toFixed(2)}`}else ms[i].style.display="none"});
+    bars.forEach((r,j)=>{const v=j<k?D.naive[j]:0;r.setAttribute("y",b.y(v));r.setAttribute("height",b.y(0)-b.y(v))});
+    fl.setAttribute("d",path([...Array(k).keys()].map(i=>i+1),D.fixed.slice(0,k),b.x,b.y));
+    fd.forEach((c,j)=>{c.style.display=j<k?"":"none";c.setAttribute("cx",b.x(j+1));c.setAttribute("cy",b.y(D.fixed[j]));c.firstChild.textContent=`Look ${j+1}: ${(100*D.fixed[j]).toFixed(1)}% stopped at |z| > ${D.bound}`});
+    bl.setAttribute("x",b.x(k));bl.setAttribute("y",b.y(D.naive[k-1])-6);bl.textContent=pc(D.naive[k-1]);
+    head.textContent=`After look ${k}: ${stopped} of the 60 tests shown have stopped. Each stop is a mistake.`;
+    return "look "+k+" of "+L+", "+D.n[k-1].toLocaleString()+" visitors per arm"},{fps:9,aria:"look",start:L*SUB-SUB});
+})();
+(function(){
+  const host=document.getElementById("c2"),A=document.getElementById("c2a"),head=document.getElementById("c2h"),N=D.week.length;
+  const yr=i=>D.week[i].slice(0,7);const xt=[];D.week.forEach((s,i)=>{if(i&&s.slice(5,7)!==D.week[i-1].slice(5,7)&&["01","04","07","10"].includes(s.slice(5,7)))xt.push({v:i,t:s.slice(0,7)})});
+  const a=frame(A,{w:880,h:300,x:[-1,N],y:[0,1.02],yt:[0,.2,.4,.6,.8,1],yf:pc,xt:xt,yl:"share of tests that fail",label:"Share of tests failing the sample ratio check, by week"});
+  const b0=D.bad.indexOf(1),b1=D.bad.lastIndexOf(1);
+  el("rect",{class:"shade",x:a.x(b0-.5),y:a.m.t,width:a.x(b1+.5)-a.x(b0-.5),height:a.H-a.m.b-a.m.t},a.svg);
+  el("text",{class:"note",x:a.x(b0)+4,y:a.m.t+14},a.svg).textContent="period the archive's authors report as faulty";
+  const bw=(a.x(1)-a.x(0))*.78,bars=D.fail.map((v,i)=>{const r=el("rect",{class:D.alarm[i]?"bar":"bar off",x:a.x(i)-bw/2,width:bw,rx:1.5},a.svg);
+    el("title",{},r).textContent=`Week of ${D.week[i]}: ${D.tests[i]} tests, ${(100*v).toFixed(0)}% fail the sample ratio check`+(D.alarm[i]?", alarm":"");return r});
+  player(host,N,f=>{let ab=0,ao=0,nb=0,no=0;bars.forEach((r,j)=>{const v=j<=f?D.fail[j]:0;r.setAttribute("y",a.y(v));r.setAttribute("height",a.y(0)-a.y(v));
+      if(j<=f){if(D.bad[j]){nb++;ab+=D.alarm[j]}else{no++;ao+=D.alarm[j]}}});
+    head.textContent=`Alarms so far: ${ab} in ${nb} faulty weeks, ${ao} in ${no} other weeks.`;return "week of "+D.week[f]},{fps:14,aria:"week",start:N-1});
+})();
+</script>
+</body></html>

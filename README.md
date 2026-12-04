@@ -4,6 +4,10 @@ Upworthy, a U.S. media site, ran a randomized test for every article it publishe
 
 This project uses the archive to answer the questions a team has to answer before it can trust its own experiments.
 
+**Project page with moving figures: <https://tugsuz.github.io/headline-ab-tests/>**
+
+![Sixty A/A tests checked ten times: the share stopped at the first p below 0.05 climbs from 5 to 19 percent](figures/peeking.gif)
+
 ## Recommendations
 
 If this were my team's testing program, I would change five things. Each one follows from a number in the results below.
@@ -55,6 +59,8 @@ Results on the confirmatory file, 119 weeks:
 - The sample ratio alarm fires in all 29 weeks of the period the archive's authors report as faulty, starting in its first week. It fires in 1 of the other 90 weeks.
 - The click rate alarm fires in 3 weeks. One of them is the first full week of the faulty period, when the click-through rate was 2.8 percent against an average of 1.6 percent over the eight weeks before.
 - Click-through rate is 2.3 percent in the faulty weeks and 1.3 percent in the others. So the broken split came with a shift in the measured click rate. A team watching only the click rate would have seen a jump and no cause. The sample ratio alarm points to the cause.
+
+![The weekly sample ratio alarm fires in all 29 faulty weeks and in 1 of the other 90](figures/monitoring.gif)
 
 ![Monitoring](figures/monitoring.png)
 
@@ -134,7 +140,7 @@ For the real data, download the package files from https://osf.io/jd64p/ (folder
 python3 run_all.py data/upworthy-archive-confirmatory-packages-03.12.2020.csv
 ```
 
-The script writes `results/summary.json`, `results/tests.csv` and `figures/summary.png`. The test-level table and the weekly monitoring table are built with SQL (`sql/`, run with DuckDB).
+The script writes `results/summary.json`, `results/tests.csv` and `figures/summary.png`. `python3 moving_figures.py` draws the two moving figures, and `python3 docs/build_page.py` rebuilds the project page from `results/`. The test-level table and the weekly monitoring table are built with SQL (`sql/`, run with DuckDB).
 
 ## Reference
 
