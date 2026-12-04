@@ -139,3 +139,7 @@ The script writes `results/summary.json`, `results/tests.csv` and `figures/summa
 ## Reference
 
 Matias, J. N., K. Munger, M. Aubin Le Quere and C. Ebersole (2021). The Upworthy Research Archive, a time series of 32,487 experiments in U.S. media. Scientific Data 8, 195.
+
+## License
+
+Code: MIT, see `LICENSE`. The data keeps the licence of its source.
