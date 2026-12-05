@@ -1,0 +1,50 @@
+{
+  "alarm_week": "2013-07-01",
+  "ctr_alarm_week": 0.027715506785617607,
+  "ctr_baseline": 0.0156647343742915,
+  "ctr_z": 3.7330169183011574,
+  "arms_per_test": {
+    "baseline": 3.908374384236453,
+    "alarm_week": 3.893081761006289
+  },
+  "median_viewers_per_arm": {
+    "baseline": 3460.379766245823,
+    "alarm_week": 2742.9508714837575
+  },
+  "change": 0.01243731294319785,
+  "mix_part": -0.0018938832154604558,
+  "rate_part": 0.014331196158658306,
+  "ctr_by_group": {
+    "alarm week, pass": 0.02773745459846212,
+    "alarm week, fail": 0.0277020071194206,
+    "baseline, pass": 0.016006183955861474,
+    "baseline, fail": 0.01173719135529854
+  },
+  "first_srm_alarm_week": "2013-06-24",
+  "ctr_first_srm_alarm_week": 0.013056384068169063,
+  "split_breaks": {
+    "before": {
+      "ctr": 0.01597410261051237,
+      "srm_fail_share": 0.03682845124816218,
+      "weeks": 6
+    },
+    "after": {
+      "ctr": 0.03111662587326424,
+      "srm_fail_share": 0.6011123758878304,
+      "weeks": 6
+    }
+  },
+  "split_fixed": {
+    "before": {
+      "ctr": 0.016790715181932245,
+      "srm_fail_share": 0.8117262996627995,
+      "weeks": 6
+    },
+    "after": {
+      "ctr": 0.02164831837522281,
+      "srm_fail_share": 0.00936762021888308,
+      "weeks": 6
+    }
+  },
+  "file": "upworthy-archive-confirmatory-packages-03.12.2020.csv"
+}

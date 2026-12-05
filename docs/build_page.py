@@ -104,7 +104,7 @@ html = f'''<!DOCTYPE html>
 <div id="c2a"></div>
 <div class="legend"><span><i style="background:var(--alarm)"></i>week with an alarm</span><span><i class="m"></i>week without</span><span><i class="b" style="background:var(--shade);border:1px solid var(--border)"></i>reported as faulty by the archive's authors</span></div>
 </div>
-<p>The alarm fires in all {M["srm_alarm_in_faulty_weeks"]} weeks of the period the archive's authors later reported as faulty, and in {M["srm_alarm_in_other_weeks"]} of the other {M["other_weeks"]} weeks. It is two SQL queries with window functions, run in DuckDB. In the faulty weeks the click rate was {pct(M["ctr_in_faulty_weeks"], 1)} against {pct(M["ctr_in_other_weeks"], 1)} in the others, so a team watching only the click rate would have seen a jump and no cause.</p>
+<p>The alarm fires in all {M["srm_alarm_in_faulty_weeks"]} weeks of the period the archive's authors later reported as faulty, and in {M["srm_alarm_in_other_weeks"]} of the other {M["other_weeks"]} weeks. It is two SQL queries with window functions, run in DuckDB. In the faulty weeks the click rate was {pct(M["ctr_in_faulty_weeks"], 1)} against {pct(M["ctr_in_other_weeks"], 1)} in the others, so a team watching only the click rate would have seen a jump and no cause. The broken split turns out not to be that cause: tests with a sound split show the same jump. The <a href="https://github.com/tugsuz/headline-ab-tests#metric-anomaly-root-cause">root cause check</a> is in the repository.</p>
 
 <h2>3. How much of a winner's lead is real?</h2>
 <p>Each test is split at random into two halves. A shipping rule built on empirical Bayes shrinkage sees one half and predicts the winner's lead on the other.</p>

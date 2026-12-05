@@ -58,7 +58,7 @@ Results on the confirmatory file, 119 weeks:
 
 - The sample ratio alarm fires in all 29 weeks of the period the archive's authors report as faulty, starting in its first week. It fires in 1 of the other 90 weeks.
 - The click rate alarm fires in 3 weeks. One of them is the first full week of the faulty period, when the click-through rate was 2.8 percent against an average of 1.6 percent over the eight weeks before.
-- Click-through rate is 2.3 percent in the faulty weeks and 1.3 percent in the others. So the broken split came with a shift in the measured click rate. A team watching only the click rate would have seen a jump and no cause. The sample ratio alarm points to the cause.
+- Click-through rate is 2.3 percent in the faulty weeks and 1.3 percent in the others. A team watching only the click rate would have seen a jump and no cause. The next section checks whether the broken split is that cause. It is not.
 
 ![The weekly sample ratio alarm fires in all 29 faulty weeks and in 1 of the other 90](figures/monitoring.gif)
 
@@ -66,6 +66,27 @@ Results on the confirmatory file, 119 weeks:
 
 ```
 python3 monitor.py data/upworthy-archive-confirmatory-packages-03.12.2020.csv
+```
+
+## Metric anomaly: root cause
+
+The click rate alarm fires in the week of 1 July 2013. The sample ratio alarm had started one week before. The easy reading is that the broken split caused the jump. `root_cause.py` checks that reading in four steps.
+
+| Step | Question | What the data says |
+|---|---|---|
+| 1 | What is the alarm? | Click-through rate is 2.8 percent in the alarm week against 1.6 percent in the eight weeks before (3.7 standard deviations). |
+| 2 | Did the kind of test change? | Arms per test did not move (3.9 and 3.9). The median arm got fewer viewers, about 2,700 against about 3,500. |
+| 3 | Is the jump inside the tests with a broken split? | No. In the alarm week the tests that pass the sample ratio check have a click rate of 2.77 percent and the tests that fail have 2.77 percent. Of the 1.24 point change, 1.43 points come from higher rates inside both groups and minus 0.19 from viewers moving between the groups (`sql/root_cause.sql`). |
+| 4 | Does the click rate move with the split? | Not in step with it. In the first week of the broken split the click rate fell to 1.3 percent, and it rose a week later. When the split was fixed, the share of failing tests went from 81 to 1 percent, and the click rate did not come back down (1.7 percent in the six weeks before, 2.2 percent in the six weeks after). |
+
+**Finding.** The broken split did not cause the jump. Sound tests and broken tests moved together, so the change was in what all tests measured that week: the audience, or where the headlines were shown. The archive has no field for traffic source, so the data cannot say which. The two alarms caught two different events that began a week apart.
+
+**What a team should do with this.** Keep both alarms, because each one sees something the other misses. Do not close a click rate alarm because a second alarm is ringing at the same time. And before blaming a known fault, check whether the healthy part of the system moved too. Here that check takes one query.
+
+![Click-through rate and the share of tests failing the sample ratio check, around the day the split breaks and the day it is fixed](figures/root_cause.png)
+
+```
+python3 root_cause.py data/upworthy-archive-confirmatory-packages-03.12.2020.csv
 ```
 
 ## A shipping rule
@@ -140,7 +161,7 @@ For the real data, download the package files from https://osf.io/jd64p/ (folder
 python3 run_all.py data/upworthy-archive-confirmatory-packages-03.12.2020.csv
 ```
 
-The script writes `results/summary.json`, `results/tests.csv` and `figures/summary.png`. `python3 moving_figures.py` draws the two moving figures, and `python3 docs/build_page.py` rebuilds the project page from `results/`. The test-level table and the weekly monitoring table are built with SQL (`sql/`, run with DuckDB).
+The script writes `results/summary.json`, `results/tests.csv` and `figures/summary.png`. `python3 moving_figures.py` draws the two moving figures, and `python3 docs/build_page.py` rebuilds the project page from `results/`. The test-level table, the weekly monitoring table and the root cause split are built with SQL (`sql/`, run with DuckDB).
 
 ## Reference
 
